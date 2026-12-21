@@ -190,12 +190,13 @@ try {
   model.position.sub(center);
   scene.add(model);
   // Red-marked cable route: upper pulley, vertical drop, then basin-side attachment.
-  const size = bounds.getSize(new THREE.Vector3());
-  const frontZ = bounds.max.z + size.z * 0.018;
-  const pulleyX = bounds.min.x + size.x * 0.27;
-  const pulleyY = bounds.max.y - size.y * 0.18;
-  const basinX = bounds.min.x + size.x * 0.43;
-  const basinY = bounds.min.y + size.y * 0.48;
+  const modelBounds = new THREE.Box3().setFromObject(model);
+  const size = modelBounds.getSize(new THREE.Vector3());
+  const frontZ = modelBounds.max.z + size.z * 0.018;
+  const pulleyX = modelBounds.min.x + size.x * 0.27;
+  const pulleyY = modelBounds.max.y - size.y * 0.18;
+  const basinX = modelBounds.min.x + size.x * 0.43;
+  const basinY = modelBounds.min.y + size.y * 0.48;
   const cableMaterial = new THREE.MeshStandardMaterial({color:0xd94b3f, metalness:0.15, roughness:0.55});
   const cableCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(pulleyX, pulleyY, frontZ),
@@ -211,14 +212,14 @@ try {
   attachment.position.set(basinX,basinY,frontZ);
   scene.add(attachment);
   const counterMarker = new THREE.Mesh(new THREE.BoxGeometry(size.x*0.055,size.y*0.12,size.z*0.08),new THREE.MeshStandardMaterial({color:0x59636b,metalness:0.35,roughness:0.6}));
-  counterMarker.position.set(bounds.min.x+size.x*0.20,bounds.min.y+size.y*0.32,frontZ);
+  counterMarker.position.set(modelBounds.min.x+size.x*0.20,modelBounds.min.y+size.y*0.32,frontZ);
   scene.add(counterMarker);
   window.addEventListener('sink-sim-update', e => {
     const d=e.detail || {};
     const delta=(Number(d.height)-20)/40*size.y*0.20;
     const counterDelta=(20-(Number(d.height)||20))/40*size.y*0.20;
     attachment.position.y=basinY+delta;
-    counterMarker.position.y=bounds.min.y+size.y*0.32+counterDelta;
+    counterMarker.position.y=modelBounds.min.y+size.y*0.32+counterDelta;
     cable.geometry.dispose();
     const nextCurve=new THREE.CatmullRomCurve3([
       new THREE.Vector3(pulleyX,pulleyY,frontZ),
