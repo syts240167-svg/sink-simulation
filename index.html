@@ -148,7 +148,7 @@ else if(broken){wz=Math.max(2.4,wz-1.8);
  else if(dz>0){vel=Math.min(7,vel+.35);dz=Math.max(0,dz-vel);$('h').value=dz}}
 else if(tg!==null){const d=tg-dz;dz+=Math.sign(d)*Math.min(Math.abs(d),1.2*K());if(Math.abs(tg-dz)<.01)tg=null;$('h').value=dz}
 else if(lever&&!drag&&!brake&&Math.abs(net)>f){dz-=Math.sign(net)*Math.min(1,(Math.abs(net)-f)*.03);dz=Math.max(0,Math.min(TR,dz));$('h').value=dz}
-draw();requestAnimationFrame(tick)}
+draw();window.dispatchEvent(new CustomEvent('sink-sim-update',{detail:{height:dz,counterweightHeight:broken?wz:2.4+(TR-dz),counterweightOn:cw,ropeBroken:broken,brakeOn:brake}}));requestAnimationFrame(tick)}
 $('h').addEventListener('input',e=>{if(!lever)return;auto=false;tg=null;dz=+e.target.value});$('h').addEventListener('pointerdown',()=>drag=true);addEventListener('pointerup',()=>drag=false);
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(!lever)return;auto=false;if(!broken)tg=+b.dataset.l});
 $('cwb').onclick=()=>cw=!cw;$('brb').onclick=()=>brake=!brake;
@@ -189,6 +189,47 @@ try {
   const center = bounds.getCenter(new THREE.Vector3());
   model.position.sub(center);
   scene.add(model);
+  // Red-marked cable route: upper pulley, vertical drop, then basin-side attachment.
+  const size = bounds.getSize(new THREE.Vector3());
+  const frontZ = bounds.max.z + size.z * 0.018;
+  const pulleyX = bounds.min.x + size.x * 0.27;
+  const pulleyY = bounds.max.y - size.y * 0.18;
+  const basinX = bounds.min.x + size.x * 0.43;
+  const basinY = bounds.min.y + size.y * 0.48;
+  const cableMaterial = new THREE.MeshStandardMaterial({color:0xd94b3f, metalness:0.15, roughness:0.55});
+  const cableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(pulleyX, pulleyY, frontZ),
+    new THREE.Vector3(pulleyX, basinY + size.y*0.10, frontZ),
+    new THREE.Vector3(basinX, basinY, frontZ)
+  ]);
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,Math.max(size.x*0.002,0.35),8,false),cableMaterial);
+  scene.add(cable);
+  const pulley = new THREE.Mesh(new THREE.TorusGeometry(size.x*0.035,Math.max(size.x*0.004,0.65),10,36),cableMaterial);
+  pulley.position.set(pulleyX,pulleyY,frontZ);
+  scene.add(pulley);
+  const attachment = new THREE.Mesh(new THREE.SphereGeometry(Math.max(size.x*0.008,1.1),16,12),cableMaterial);
+  attachment.position.set(basinX,basinY,frontZ);
+  scene.add(attachment);
+  const counterMarker = new THREE.Mesh(new THREE.BoxGeometry(size.x*0.055,size.y*0.12,size.z*0.08),new THREE.MeshStandardMaterial({color:0x59636b,metalness:0.35,roughness:0.6}));
+  counterMarker.position.set(bounds.min.x+size.x*0.20,bounds.min.y+size.y*0.32,frontZ);
+  scene.add(counterMarker);
+  window.addEventListener('sink-sim-update', e => {
+    const d=e.detail || {};
+    const delta=(Number(d.height)-20)/40*size.y*0.20;
+    const counterDelta=(20-(Number(d.height)||20))/40*size.y*0.20;
+    attachment.position.y=basinY+delta;
+    counterMarker.position.y=bounds.min.y+size.y*0.32+counterDelta;
+    cable.geometry.dispose();
+    const nextCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(pulleyX,pulleyY,frontZ),
+      new THREE.Vector3(pulleyX,basinY+delta+size.y*0.10,frontZ),
+      new THREE.Vector3(basinX,basinY+delta,frontZ)
+    ]);
+    cable.geometry=new THREE.TubeGeometry(nextCurve,48,Math.max(size.x*0.002,0.35),8,false);
+    cable.visible=!d.ropeBroken;
+    attachment.visible=!d.ropeBroken;
+    counterMarker.visible=!!d.counterweightOn;
+  });
   const sphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
   const radius = Math.max(sphere.radius,1);
   camera.position.set(radius*2.2,radius*1.5,radius*2.6);
