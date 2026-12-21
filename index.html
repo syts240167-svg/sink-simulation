@@ -15,8 +15,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 main{max-width:980px;margin:0 auto;padding:22px 18px 40px}
 h1{margin:0 0 4px;font-size:1.5rem;font-weight:700}p.s{margin:0 0 18px;color:var(--mu)}
 .w{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
-#stl-stage{width:min(100%,380px);height:470px;position:relative;overflow:hidden;border-radius:12px;background:#f4f4f4;flex:none;border:1px solid var(--ln)}
-#stl-stage canvas{display:block;width:100%;height:100%}
+svg{width:min(100%,380px);height:auto;background:#f4f4f4;border-radius:12px;flex:none}
 .ctl{flex:1;min-width:290px}label{display:block;font-weight:600;margin:12px 0 4px}
 input[type=range]{width:100%;accent-color:#222;height:24px}
 .bts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -28,8 +27,13 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 </style>
 
 <style>
-/* 3D model occupies the original illustration column. */
-@media(max-width:600px){#stl-stage{width:100%;height:390px}}
+/* Added 3D model viewer; existing simulation styles and behavior remain unchanged. */
+#stl-viewer{max-width:980px;margin:0 auto;padding:0 18px 40px}
+#stl-viewer h2{font-size:1.2rem;margin:0 0 8px}
+#stl-stage{height:460px;position:relative;overflow:hidden;border:1px solid var(--ln);border-radius:12px;background:var(--box)}
+#stl-stage canvas{display:block;width:100%;height:100%}
+#stl-help{color:var(--mu);font-size:.9rem;margin:8px 0 0}
+@media(max-width:600px){#stl-stage{height:360px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -40,8 +44,7 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 <h1>높이 조절식 세면대 시뮬레이션</h1>
 <p class="s">세면대를 위아래로 끌어 보세요. 균형추가 반대로 움직이는 걸 볼 수 있어요.</p>
 <div class="w">
-<div id="stl-stage" role="img" aria-label="세면대 3D 모델"></div>
-<svg id="sv" viewBox="0 0 340 470" role="img" aria-label="기존 시뮬레이션 계산용 도면" style="display:none"></svg>
+<svg id="sv" viewBox="0 0 340 470" role="img" aria-label="정면에서 본 높이 조절식 세면대 시뮬레이션"></svg>
 <div class="ctl">
 <div class="bts" style="margin-top:0"><button class="bt on" id="lvb">레버 켜짐 (움직일 수 있어요)</button></div>
 <label for="h">높이 <span id="hv"></span></label><input id="h" type="range" min="0" max="40" step="0.5" value="20">
