@@ -15,7 +15,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 main{max-width:980px;margin:0 auto;padding:22px 18px 40px}
 h1{margin:0 0 4px;font-size:1.5rem;font-weight:700}p.s{margin:0 0 18px;color:var(--mu)}
 .w{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
-svg{width:min(100%,380px);height:auto;background:#f4f4f4;border-radius:12px;flex:none}
+#stl-stage{width:min(100%,380px);height:470px;position:relative;overflow:hidden;border-radius:12px;background:#f4f4f4;flex:none;border:1px solid var(--ln)}
+#stl-stage canvas{display:block;width:100%;height:100%}
 .ctl{flex:1;min-width:290px}label{display:block;font-weight:600;margin:12px 0 4px}
 input[type=range]{width:100%;accent-color:#222;height:24px}
 .bts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -27,13 +28,8 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 </style>
 
 <style>
-/* Added 3D model viewer; existing simulation styles and behavior remain unchanged. */
-#stl-viewer{max-width:980px;margin:0 auto;padding:0 18px 40px}
-#stl-viewer h2{font-size:1.2rem;margin:0 0 8px}
-#stl-stage{height:460px;position:relative;overflow:hidden;border:1px solid var(--ln);border-radius:12px;background:var(--box)}
-#stl-stage canvas{display:block;width:100%;height:100%}
-#stl-help{color:var(--mu);font-size:.9rem;margin:8px 0 0}
-@media(max-width:600px){#stl-stage{height:360px}}
+/* 3D model occupies the original illustration column. */
+@media(max-width:600px){#stl-stage{width:100%;height:390px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -44,7 +40,7 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 <h1>높이 조절식 세면대 시뮬레이션</h1>
 <p class="s">세면대를 위아래로 끌어 보세요. 균형추가 반대로 움직이는 걸 볼 수 있어요.</p>
 <div class="w">
-<svg id="sv" viewBox="0 0 340 470" role="img" aria-label="정면에서 본 높이 조절식 세면대 시뮬레이션"></svg>
+<div id="stl-stage" role="img" aria-label="세면대 3D 모델"></div>
 <div class="ctl">
 <div class="bts" style="margin-top:0"><button class="bt on" id="lvb">레버 켜짐 (움직일 수 있어요)</button></div>
 <label for="h">높이 <span id="hv"></span></label><input id="h" type="range" min="0" max="40" step="0.5" value="20">
@@ -58,15 +54,10 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 </div></div>
 </main>
 
-<section id="stl-viewer" aria-label="실제 세면대 3D 모델">
-<h2>실제 세면대 3D 모델</h2>
-<div id="stl-stage"></div>
-<p id="stl-help">마우스로 회전하고 휠로 확대·축소할 수 있어요.</p>
-</section>
 <script>
 const S=2.1,X=x=>170+x*S,Y=z=>445-z*S,NS='http://www.w3.org/2000/svg',MS=28,TR=40,$=i=>document.getElementById(i);
 const sv=$('sv');function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
-sv.innerHTML='<defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#b8b8b8"/><stop offset="1" stop-color="#868686"/></linearGradient><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dedede"/></linearGradient><radialGradient id="gb"><stop offset="0" stop-color="#f3f3f3"/><stop offset="1" stop-color="#a3a3a3"/></radialGradient><linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset=".5" stop-color="#4d4d4d"/><stop offset="1" stop-color="#2b2b2b"/></linearGradient><pattern id="tl" width="23" height="23" patternUnits="userSpaceOnUse"><rect width="23" height="23" fill="#ece9e4"/><path d="M0 0H23M0 0V23" stroke="#d2cfc9"/></pattern><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity=".3"/></filter></defs>';
+if(sv)sv.innerHTML='<defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#b8b8b8"/><stop offset="1" stop-color="#868686"/></linearGradient><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dedede"/></linearGradient><radialGradient id="gb"><stop offset="0" stop-color="#f3f3f3"/><stop offset="1" stop-color="#a3a3a3"/></radialGradient><linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset=".5" stop-color="#4d4d4d"/><stop offset="1" stop-color="#2b2b2b"/></linearGradient><pattern id="tl" width="23" height="23" patternUnits="userSpaceOnUse"><rect width="23" height="23" fill="#ece9e4"/><path d="M0 0H23M0 0V23" stroke="#d2cfc9"/></pattern><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity=".3"/></filter></defs>';
 const P=(x,z,d)=>[X(x)+.5*d,Y(z)-.9*d],pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 const PG=(a,at,p)=>el('polygon',Object.assign({points:pts(a)},at),p);
 const circ=(r,d,z,cx,n)=>Array.from({length:n||40},(_,i)=>{const t=2*Math.PI*i/(n||40);return P(cx+r*Math.cos(t),z,d+r*Math.sin(t))});
@@ -155,7 +146,7 @@ $('brk').onclick=()=>{if(broken||!cw)return;broken=true;vel=0;slip=brake?3:0;wz=
 $('aut').onclick=()=>{if(broken||!lever)return;if(!auto&&!autoOK()){blockedTry=true;return}auto=!auto;ph=Math.asin(Math.max(-1,Math.min(1,(dz-20)/20)));tg=null};
 $('lvb').onclick=()=>{lever=!lever;if(!lever){auto=false;tg=null}};
 $('rst').onclick=()=>{broken=false;vel=0;slip=0;tg=null};
-tick();
+if(sv)tick();
 </script>
 
 <script type="module">
