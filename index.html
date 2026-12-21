@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>높이 조절식 세면대 시뮬레이션</title>
+<meta name="claude:search" content="높이 조절식 세면대 시뮬레이션. 세면대 높이를 바꾸면 균형추가 반대로 움직이고, 균형추 무게와 레일 마찰을 바꿔 필요한 힘을 확인한다. 브레이크와 줄 끊기 시험으로 안전장치를 보여주는 조작형 그림.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--ink:#1c1c1c;--mu:#6d6d6d;--box:#f1f1f1;--ln:#cfcfcf;--r:#ff6b57;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--ink:#ececec;--mu:#a0a0a0;--box:#232323;--ln:#3a3a3a}}
+:root[data-theme="dark"]{--bg:#141414;--ink:#ececec;--mu:#a0a0a0;--box:#232323;--ln:#3a3a3a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}
+main{max-width:980px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0 0 4px;font-size:1.5rem;font-weight:700}p.s{margin:0 0 18px;color:var(--mu)}
+.w{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+svg{width:min(100%,380px);height:auto;background:#f4f4f4;border-radius:12px;flex:none}
+.ctl{flex:1;min-width:290px}label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:#222;height:24px}
+.bts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.bt{font:inherit;font-weight:400;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.bt.on{background:var(--ink);color:var(--bg)}.bt:disabled,input:disabled{opacity:.4;cursor:not-allowed}.bt:focus-visible,input:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rd div{background:var(--box);border-radius:14px;padding:8px 14px;color:var(--mu);font-size:.9rem}.rd b{display:block;font-size:1.4rem;color:var(--ink)}
+.n{color:var(--mu);font-size:.85rem;margin-top:12px;line-height:1.55}
+#msg{margin-top:14px;min-height:3.4em;line-height:1.55;font-size:1.05rem}
+</style>
+</head>
+<body>
+<main>
+<h1>높이 조절식 세면대 시뮬레이션</h1>
+<p class="s">세면대를 위아래로 끌어 보세요. 균형추가 반대로 움직이는 걸 볼 수 있어요.</p>
+<div class="w">
+<svg id="sv" viewBox="0 0 340 470" role="img" aria-label="정면에서 본 높이 조절식 세면대 시뮬레이션"></svg>
+<div class="ctl">
+<div class="bts" style="margin-top:0"><button class="bt on" id="lvb">레버 켜짐 (움직일 수 있어요)</button></div>
+<label for="h">높이 <span id="hv"></span></label><input id="h" type="range" min="0" max="40" step="0.5" value="20">
+<div class="bts"><button class="bt" data-l="0">1단계 낮게</button><button class="bt" data-l="20">2단계 중간</button><button class="bt" data-l="40">3단계 높게</button><button class="bt" id="aut">자동 시연</button><button class="bt" id="cwb">균형추 켜짐</button></div>
+<label for="m">균형추 무게 <span id="mv"></span></label><input id="m" type="range" min="0" max="60" step="1" value="28">
+<label for="f">레일 마찰 <span id="fv"></span></label><input id="f" type="range" min="0" max="15" step="0.5" value="4">
+<div class="bts"><button class="bt" id="brb">브레이크 켜짐</button><button class="bt" id="brk">줄 끊기</button><button class="bt" id="rst">원래대로</button></div>
+<div class="rd"><div style="grid-column:1/-1"><b id="lvl"></b>현재 단계와 알맞은 사용자</div><div><b id="wz"></b>균형추 높이 (세면대와 반대로 움직여요)</div><div><b id="hh"></b>세면대 높이</div><div><b id="up"></b>올릴 때 필요한 힘</div><div><b id="dn"></b>내릴 때 필요한 힘</div></div>
+<div id="msg"></div>
+<p class="n">세면대 무게는 약 28 g(슬라이더, 상판, 수도꼭지)으로 가정했어요. 마찰과 무게는 예시 값이고 gf는 그램힘이에요. 실제 출력물은 직접 달아 보고 균형추 무게를 맞추세요.</p>
+</div></div>
+</main>
+<script>
+const S=2.1,X=x=>170+x*S,Y=z=>445-z*S,NS='http://www.w3.org/2000/svg',MS=28,TR=40,$=i=>document.getElementById(i);
+const sv=$('sv');function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+sv.innerHTML='<defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#b8b8b8"/><stop offset="1" stop-color="#868686"/></linearGradient><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dedede"/></linearGradient><radialGradient id="gb"><stop offset="0" stop-color="#f3f3f3"/><stop offset="1" stop-color="#a3a3a3"/></radialGradient><linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset=".5" stop-color="#4d4d4d"/><stop offset="1" stop-color="#2b2b2b"/></linearGradient><pattern id="tl" width="23" height="23" patternUnits="userSpaceOnUse"><rect width="23" height="23" fill="#ece9e4"/><path d="M0 0H23M0 0V23" stroke="#d2cfc9"/></pattern><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity=".3"/></filter></defs>';
+const P=(x,z,d)=>[X(x)+.5*d,Y(z)-.9*d],pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const PG=(a,at,p)=>el('polygon',Object.assign({points:pts(a)},at),p);
+const circ=(r,d,z,cx,n)=>Array.from({length:n||40},(_,i)=>{const t=2*Math.PI*i/(n||40);return P(cx+r*Math.cos(t),z,d+r*Math.sin(t))});
+const R=(x0,x1,z0,z1,a,p)=>el('rect',Object.assign({x:X(x0),y:Y(z1),width:(x1-x0)*S,height:(z1-z0)*S},a),p);
+// 벽과 높이 점
+const gWall=el('g',{transform:`translate(${.5*82},${-.9*82})`});
+R(-46,46,0,160,{fill:'url(#tl)',stroke:'#cbc8c1'},gWall);
+for(let L=0;L<3;L++)for(let i=0;i<=L;i++){el('circle',{cx:X(24+4*i),cy:Y(58+20*L),r:3,fill:'#d6d6d6',stroke:'#8d8d8d'},gWall)}
+el('text',{x:X(23),y:Y(128),fill:'#8a8a8a','font-size':9},gWall).textContent='높이 점 1·2·3개';
+// 받침
+PG([P(-46,0,-10),P(46,0,-10),P(46,0,82),P(-46,0,82)],{fill:'#c4c4c4',stroke:'#a8a8a8'});
+PG([P(-46,0,-10),P(46,0,-10),[P(46,0,-10)[0],P(46,0,-10)[1]+8*S],[P(-46,0,-10)[0],P(-46,0,-10)[1]+8*S]],{fill:'#8e8e8e'});
+// 레일, 마개, 안내통, 균형추, 도르래 (줄이 지나는 면)
+const gM=el('g',{transform:`translate(${.5*72.5},${-.9*72.5})`});
+R(-9,9,0,150,{fill:'url(#gm)',stroke:'#8a8a8a'},gM);R(-14,14,149,156,{fill:'url(#gm)',stroke:'#8a8a8a',rx:3},gM);
+const wg=el('g',{},gM);R(-41.5,-26.5,0,50,{fill:'url(#gw)',rx:3},wg);R(-40,-38,3,47,{fill:'#fff',opacity:.18},wg);
+el('path',{d:`M${X(-40)} ${Y(50)}Q${X(-34)} ${Y(66)} ${X(-28)} ${Y(50)}`,fill:'none',stroke:'#222','stroke-width':2.4},wg);
+const wt=el('text',{x:X(-34),y:Y(22),'text-anchor':'middle',fill:'#fff','font-size':13,'font-weight':700},wg);
+R(-44,-24,0,110,{fill:'#cfe3ee',opacity:.2,stroke:'#98acb8'},gM);
+const cord=el('path',{fill:'none',stroke:'#ff6b57','stroke-width':1.7},gM);
+const pl=el('g',{},gM);
+el('circle',{cx:X(-26),cy:Y(120),r:7*S,fill:'url(#gm)',stroke:'#555','stroke-width':1.5},pl);
+el('circle',{cx:X(-26),cy:Y(120),r:5.4*S,fill:'#f2f2f2',stroke:'#999'},pl);
+for(let k=0;k<4;k++){const a=k*Math.PI/4;el('line',{x1:X(-26)+5.4*S*Math.cos(a),y1:Y(120)+5.4*S*Math.sin(a),x2:X(-26)-5.4*S*Math.cos(a),y2:Y(120)-5.4*S*Math.sin(a),stroke:'#aaa'},pl)}
+el('circle',{cx:X(-26),cy:Y(120),r:3,fill:'#444'},pl);
+// 움직이는 부분: 슬라이더 몸통, 상판, 세면볼, 수도꼭지, 레버
+const car=el('g',{});
+const b0=P(-15,100,64);el('rect',{x:b0[0],y:b0[1],width:30*S,height:100*S,fill:'#d3d6d8',stroke:'#9aa0a4'},car);
+PG([P(-15,100,64),P(15,100,64),P(15,100,81),P(-15,100,81)],{fill:'#e9ebec',stroke:'#9aa0a4'},car);
+el('circle',{cx:X(-17.8)+.5*72.5,cy:Y(48)-.9*72.5,r:3.2,fill:'none',stroke:'#333','stroke-width':1.6},car);
+const sq=(a,b)=>Array.from({length:72},(_,i)=>{const t=2*Math.PI*i/72,c=Math.cos(t),s=Math.sin(t);return[a*Math.sign(c)*Math.sqrt(Math.abs(c)),b+b*Math.sign(s)*Math.sqrt(Math.abs(s))]});
+const cTop=sq(28,34).map(([x,d])=>P(x,60,d));
+PG(cTop.map(p=>[p[0],p[1]+5*S]),{fill:'#b4b4b4',filter:'url(#sh)'},car);
+PG(cTop,{fill:'url(#gt)',stroke:'#bdbdbd'},car);
+PG(circ(17,34,60,0,56),{fill:'url(#gb)',stroke:'#fff','stroke-width':2},car);
+PG(circ(12,34,56,0,48),{fill:'#7d7d7d',opacity:.3},car);PG(circ(3,34,52,0,24),{fill:'#4a4a4a'},car);
+// 레버(옆면 패들)
+const pd=[[32,48],[28.4,6],[30,1],[35,-1],[40,1],[41.6,6],[38,48]];
+const lvg=el('g',{},car);
+PG(pd.map(([x,d])=>{const p=P(x,58.5,d);return[p[0],p[1]+4*S]}),{fill:'#d4503f'},lvg);PG(pd.map(([x,d])=>P(x,58.5,d)),{fill:'#ff6b57',stroke:'#e2543f'},lvg);
+PG(circ(4.2,48,58.5,38,24),{fill:'#cfcfcf',stroke:'#888'},car);
+// 수도꼭지(구스넥)
+PG(circ(4.6,58,60,0,28),{fill:'url(#gm)',stroke:'#888'},car);
+const g3=[[62,58],[74,58]];for(let k=1;k<=12;k++){const a=Math.PI/2*k/12;g3.push([74+12*Math.sin(a),46+12*Math.cos(a)])}
+g3.push([86,39]);for(let k=1;k<=8;k++){const a=Math.PI/2+Math.PI/2*k/8;g3.push([81+5*Math.sin(a),39+5*Math.cos(a)])}g3.push([75.5,34]);
+const gp=pts(g3.map(([z,d])=>P(0,z,d)));
+el('polyline',{points:gp,fill:'none',stroke:'#6f6f6f','stroke-width':9,'stroke-linecap':'round','stroke-linejoin':'round'},car);
+el('polyline',{points:gp,fill:'none',stroke:'#dcdcdc','stroke-width':5.4,'stroke-linecap':'round','stroke-linejoin':'round'},car);
+let dz=20,drag=false,tg=null,cw=true,brake=true,broken=false,wz=22.4,vel=0,slip=0,auto=false,ph=0,lever=true;
+const eff=()=>cw&&!broken;
+// 자동 시연은 손가락 힘으로 움직일 수 있을 만큼 균형이 맞을 때만 (세면대 28 g 기준 ±10 g)
+const autoOK=()=>cw&&!broken&&Math.abs(MS-(+$('m').value))<=10;let blockedTry=false;
+function draw(){const m=eff()?+$('m').value:0,net=MS-m,f=+$('f').value,zw=broken?wz:2.4+(TR-dz);
+car.setAttribute('transform',`translate(0,${-dz*S})`);wg.setAttribute('transform',`translate(0,${-zw*S})`);
+wg.style.display=pl.style.display=cw?'':'none';cord.style.display=eff()?'':'none';wt.textContent=(+$('m').value)+' g';
+cord.setAttribute('d',`M${X(-17.8)} ${Y(48+dz)}L${X(-20)} ${Y(120)}A${6*S} ${6*S} 0 0 0 ${X(-32)} ${Y(120)}L${X(-34)} ${Y(zw+57.7)}`);
+pl.setAttribute('transform',`rotate(${-dz/6*57.3} ${X(-26)} ${Y(120)})`);
+$('hv').textContent=(60+dz).toFixed(0)+' mm';$('hh').textContent=(60+dz).toFixed(0)+' mm';$('lvl').textContent=['1단계 · 휠체어와 어린이','2단계 · 중간','3단계 · 서 있는 사람'][Math.round(dz/20)];$('wz').textContent=cw?zw.toFixed(0)+' mm':'-';$('mv').textContent=cw?$('m').value+' g':'사용 안 함';$('fv').textContent=f+' gf';
+$('up').textContent=Math.max(0,net+f).toFixed(0)+' gf';$('dn').textContent=Math.max(0,-net+f).toFixed(0)+' gf';
+if(autoOK())blockedTry=false;
+let t;
+if(broken)t=brake?'줄이 끊어졌어요. 브레이크가 걸려서 세면대가 그 자리에 멈췄어요.':(!lever?'줄이 끊어졌지만 레버가 꺼져 있어서 세면대가 잠긴 채 멈춰 있어요.':(dz>0?'브레이크가 없어서 세면대가 뚝 떨어지고 있어요.':'브레이크가 없어서 세면대가 맨 아래까지 떨어졌어요.'));
+else if(!lever)t='레버가 꺼져 있어서 잠겨 있어요. 레버를 켜야 높이를 바꿀 수 있어요.';
+else if(blockedTry&&!autoOK())t='균형이 맞지 않아서 자동 시연을 할 수 없어요. 균형추를 켜고 무게를 세면대 무게(약 28 g)와 비슷하게 맞춰 보세요.';
+else if(!cw)t='균형추가 없으면 세면대 무게를 모두 손으로 들어야 해요.';
+else if(Math.abs(net)<=f)t=f>=8?'균형은 맞지만 마찰이 커서 움직이려면 힘이 더 들어요. 놓으면 그 높이에서 멈춰요.':f<=2?'균형이 맞고 마찰이 작아서 아주 부드럽게 움직여요. 다만 조금만 어긋나도 놓으면 미끄러질 수 있어요.':'균형이 맞아요. 손가락 힘으로 가볍게 움직이고, 놓으면 그 높이에서 멈춰요.';
+else t=(net>0?'세면대가 더 무거워요. ':'균형추가 더 무거워요. ')+(brake?'브레이크가 걸려 있어서 놓아도 그 자리에 멈춰요.':(net>0?'놓으면 내려가요.':'놓으면 세면대가 올라가요.'));
+if(!broken&&lever&&!t.includes('할 수 없어요')){if(f>=8&&!t.includes('마찰이 커서'))t+=' 마찰이 커서 움직임이 뻑뻑해요.';else if(f<=2&&!t.includes('마찰이 작아서'))t+=' 마찰이 작아서 움직임이 매끄러워요.'}
+$('msg').textContent=t;
+document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',+b.dataset.l===Math.round(dz/20)*20&&Math.abs(dz-Math.round(dz/20)*20)<.5));
+$('cwb').classList.toggle('on',cw);$('cwb').textContent=cw?'균형추 켜짐':'균형추 꺼짐';$('brb').classList.toggle('on',brake);$('brb').textContent=brake?'브레이크 켜짐':'브레이크 꺼짐';$('brk').classList.toggle('on',broken);$('aut').classList.toggle('on',auto);$('aut').textContent=auto?'자동 시연 멈추기':'자동 시연';lvg.setAttribute('transform',lever?'translate(0,-8)':'translate(0,0)');const dis=!lever;$('h').disabled=dis;$('aut').disabled=dis;document.querySelectorAll('[data-l]').forEach(b=>b.disabled=dis);$('lvb').classList.toggle('on',lever);$('lvb').textContent=lever?'레버 켜짐 (움직일 수 있어요)':'레버 꺼짐 (잠겨 있어요)'}
+// 마찰이 클수록 움직임이 느려져요 (마찰 4일 때가 기본 속도)
+const K=()=>2/(1+Math.pow(+$('f').value/4,1.5));
+function tick(){if(auto&&!autoOK())auto=false;const m=eff()?+$('m').value:0,net=MS-m,f=+$('f').value;
+if(auto&&!broken){ph+=.012*K();dz=20+20*Math.sin(ph);$('h').value=dz}
+else if(broken){wz=Math.max(2.4,wz-1.8);
+ if(brake||!lever){if(slip>0){const q=Math.min(.6,slip);dz-=q;slip-=q;$('h').value=dz}}
+ else if(dz>0){vel=Math.min(7,vel+.35);dz=Math.max(0,dz-vel);$('h').value=dz}}
+else if(tg!==null){const d=tg-dz;dz+=Math.sign(d)*Math.min(Math.abs(d),1.2*K());if(Math.abs(tg-dz)<.01)tg=null;$('h').value=dz}
+else if(lever&&!drag&&!brake&&Math.abs(net)>f){dz-=Math.sign(net)*Math.min(1,(Math.abs(net)-f)*.03);dz=Math.max(0,Math.min(TR,dz));$('h').value=dz}
+draw();requestAnimationFrame(tick)}
+$('h').addEventListener('input',e=>{if(!lever)return;auto=false;tg=null;dz=+e.target.value});$('h').addEventListener('pointerdown',()=>drag=true);addEventListener('pointerup',()=>drag=false);
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(!lever)return;auto=false;if(!broken)tg=+b.dataset.l});
+$('cwb').onclick=()=>cw=!cw;$('brb').onclick=()=>brake=!brake;
+$('brk').onclick=()=>{if(broken||!cw)return;broken=true;vel=0;slip=brake?3:0;wz=2.4+(TR-dz);tg=null};
+$('aut').onclick=()=>{if(broken||!lever)return;if(!auto&&!autoOK()){blockedTry=true;return}auto=!auto;ph=Math.asin(Math.max(-1,Math.min(1,(dz-20)/20)));tg=null};
+$('lvb').onclick=()=>{lever=!lever;if(!lever){auto=false;tg=null}};
+$('rst').onclick=()=>{broken=false;vel=0;slip=0;tg=null};
+tick();
+</script>
+</body>
+</html>
