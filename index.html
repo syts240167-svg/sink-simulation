@@ -58,6 +58,12 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 </div></div>
 </main>
 
+<section id="stl-viewer" aria-label="실제 세면대 3D 모델">
+<h2>실제 세면대 3D 모델</h2>
+<div id="stl-stage"></div>
+<p id="stl-help">마우스로 회전하고 휠로 확대·축소할 수 있어요.</p>
+</section>
+
 <script>
 const S=2.1,X=x=>170+x*S,Y=z=>445-z*S,NS='http://www.w3.org/2000/svg',MS=28,TR=40,$=i=>document.getElementById(i);
 const sv=$('sv');function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
