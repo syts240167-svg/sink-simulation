@@ -25,19 +25,6 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 .n{color:var(--mu);font-size:.85rem;margin-top:12px;line-height:1.55}
 #msg{margin-top:14px;min-height:3.4em;line-height:1.55;font-size:1.05rem}
 </style>
-
-<style>
-/* Added 3D model viewer; existing simulation styles and behavior remain unchanged. */
-#stl-viewer{max-width:980px;margin:0 auto;padding:0 18px 40px}
-#stl-viewer h2{font-size:1.2rem;margin:0 0 8px}
-#stl-stage{height:460px;position:relative;overflow:hidden;border:1px solid var(--ln);border-radius:12px;background:var(--box)}
-#stl-stage canvas{display:block;width:100%;height:100%}
-#stl-help{color:var(--mu);font-size:.9rem;margin:8px 0 0}
-@media(max-width:600px){#stl-stage{height:360px}}
-</style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
 </head>
 <body>
 <main>
@@ -57,13 +44,6 @@ input[type=range]{width:100%;accent-color:#222;height:24px}
 <p class="n">세면대 무게는 약 28 g(슬라이더, 상판, 수도꼭지)으로 가정했어요. 마찰과 무게는 예시 값이고 gf는 그램힘이에요. 실제 출력물은 직접 달아 보고 균형추 무게를 맞추세요.</p>
 </div></div>
 </main>
-
-<section id="stl-viewer" aria-label="실제 세면대 3D 모델">
-<h2>실제 세면대 3D 모델</h2>
-<div id="stl-stage"></div>
-<p id="stl-help">마우스로 회전하고 휠로 확대·축소할 수 있어요.</p>
-</section>
-
 <script>
 const S=2.1,X=x=>170+x*S,Y=z=>445-z*S,NS='http://www.w3.org/2000/svg',MS=28,TR=40,$=i=>document.getElementById(i);
 const sv=$('sv');function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
@@ -157,57 +137,6 @@ $('aut').onclick=()=>{if(broken||!lever)return;if(!auto&&!autoOK()){blockedTry=t
 $('lvb').onclick=()=>{lever=!lever;if(!lever){auto=false;tg=null}};
 $('rst').onclick=()=>{broken=false;vel=0;slip=0;tg=null};
 tick();
-</script>
-
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { STLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/STLLoader.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-const stage = document.getElementById('stl-stage');
-try {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--box').trim() || '#f1f1f1');
-  const camera = new THREE.PerspectiveCamera(38, stage.clientWidth / stage.clientHeight, 0.1, 5000);
-  const renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.setSize(stage.clientWidth,stage.clientHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  stage.appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x777777,2.1));
-  const key = new THREE.DirectionalLight(0xffffff,2.4); key.position.set(180,220,260); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffffff,1.1); fill.position.set(-180,-80,120); scene.add(fill);
-  const controls = new OrbitControls(camera,renderer.domElement);
-  controls.enableDamping = true;
-  const loader = new STLLoader();
-  const geometry = await loader.loadAsync('./Sizzling%20Wluff-Jofo%20(1).stl');
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({color:0xb8c2ca,metalness:0.28,roughness:0.42});
-  const model = new THREE.Mesh(geometry,material);
-  model.rotation.x = -Math.PI/2;
-  model.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(model);
-  const center = bounds.getCenter(new THREE.Vector3());
-  model.position.sub(center);
-  scene.add(model);
-  const sphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
-  const radius = Math.max(sphere.radius,1);
-  camera.position.set(radius*2.2,radius*1.5,radius*2.6);
-  camera.near = Math.max(radius/1000,0.01);
-  camera.far = radius*100;
-  camera.updateProjectionMatrix();
-  controls.target.set(0,0,0);
-  controls.update();
-  const resize = () => {
-    const w=stage.clientWidth,h=stage.clientHeight;
-    camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h);
-  };
-  new ResizeObserver(resize).observe(stage);
-  const animate = () => { requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); };
-  animate();
-} catch (error) {
-  stage.textContent = '3D 모델을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
-  console.error(error);
-}
 </script>
 </body>
 </html>
